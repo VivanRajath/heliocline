@@ -1,0 +1,95 @@
+@import 'tailwindcss';
+
+/* side-by-side layouts need width *and* a landscape frame */
+@custom-variant wide (@media (min-width: 768px) and (min-aspect-ratio: 1/1));
+
+@theme {
+  --color-midnight: #020817;
+  --color-navy: #06152b;
+  --color-royal: #0b3d91;
+  --color-electric: #1677ff;
+  --color-cyan: #45d9ff;
+  --color-ice: #b9e8ff;
+  --color-foam: #f4f8ff;
+  --font-display: 'Sora Variable', sans-serif;
+  --font-sans: 'Manrope Variable', sans-serif;
+  --spacing-gutter: clamp(1.25rem, 4vw, 4.5rem);
+}
+
+@layer base {
+  html { background: var(--color-midnight); color: var(--color-foam); scrollbar-width: none; -webkit-text-size-adjust: 100%; }
+  html::-webkit-scrollbar { display: none; }
+  html.lenis { height: auto; }
+  body { font-family: var(--font-sans); font-size: 1.0625rem; line-height: 1.6; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+  ::selection { background: var(--color-electric); color: var(--color-foam); }
+  :focus-visible { outline: 2px solid var(--color-cyan); outline-offset: 5px; border-radius: 4px; }
+  button, a, label { -webkit-tap-highlight-color: transparent; }
+  button { cursor: pointer; }
+}
+
+/* Type. Sora set light and tight, so the letterforms read as glass, not signage. */
+@utility headline {
+  font-family: var(--font-display); font-weight: 300; line-height: 1.02; letter-spacing: -0.045em; text-wrap: balance;
+  font-size: clamp(2.7rem, 7.1vw, 7.6rem);
+}
+@utility title {
+  font-family: var(--font-display); font-weight: 300; line-height: 1.07; letter-spacing: -0.038em; text-wrap: balance;
+  font-size: clamp(2.1rem, 4.3vw, 4.5rem);
+}
+@utility subtitle {
+  font-family: var(--font-display); font-weight: 350; line-height: 1.15; letter-spacing: -0.028em;
+  font-size: clamp(1.45rem, 2vw, 2.1rem);
+}
+@utility prose-sea { color: color-mix(in oklab, var(--color-ice) 88%, transparent); max-width: 25.5em; text-wrap: pretty; }
+@utility figures { font-variant-numeric: tabular-nums; }
+
+.scene { position: fixed; inset: 0; height: 100lvh; }
+.stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: clip; }
+/* SplitText line masks must not shave descenders */
+.line-mask { padding-bottom: 0.14em; margin-bottom: -0.14em; }
+
+@layer components {
+.btn { position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 3.25rem; padding: 0 1.75rem; border-radius: 999px; font-weight: 600; font-size: 1rem; white-space: nowrap; transition: background-color .5s, color .5s, box-shadow .5s; will-change: transform; }
+.btn > span { will-change: transform; }
+.btn-solid { background: var(--color-foam); color: var(--color-midnight); }
+.btn-solid:hover { background: var(--color-ice); }
+.btn-line { color: var(--color-foam); box-shadow: inset 0 0 0 1px rgb(185 232 255 / .38); }
+.btn-line:hover { box-shadow: inset 0 0 0 1px var(--color-ice); background: rgb(6 21 43 / .5); }
+.btn-small { min-height: 2.75rem; padding: 0 1.25rem; font-size: .9375rem; }
+}
+
+/* the gauge has to read over a white hull as well as open water */
+.gauge-shade::before { content: ''; position: absolute; right: 0; bottom: 0; width: 24rem; height: 15rem; opacity: var(--shade, 0); background: radial-gradient(closest-side at 72% 66%, rgb(2 8 23 / .72), rgb(2 8 23 / 0)); }
+
+/* text sits on moving imagery: give it a shoreline, not a box */
+.shade-left::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(2 8 23 / .62), rgb(2 8 23 / 0) 58%); pointer-events: none; }
+@media (max-width: 767px), (max-aspect-ratio: 1/1) { .shade-left::before { background: linear-gradient(0deg, rgb(2 8 23 / .86) 12%, rgb(2 8 23 / 0) 66%); } }
+
+.frame { position: relative; overflow: hidden; border-radius: 3px; transform-style: preserve-3d; will-change: transform; }
+.frame::after { content: ''; position: absolute; inset: 55% 0 0; background: linear-gradient(0deg, rgb(2 8 23 / .72), rgb(2 8 23 / 0)); }
+.frame img { position: absolute; inset: 0 -9%; width: 118%; max-width: none; height: 100%; object-fit: cover; }
+
+.pick { position: relative; display: block; }
+.pick input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+.pick span { display: flex; justify-content: space-between; gap: 1rem; align-items: baseline; padding: .8rem 0; border-bottom: 1px solid rgb(185 232 255 / .16); color: rgb(185 232 255 / .75); transition: color .3s, border-color .3s, padding .5s cubic-bezier(.2,.8,.2,1); }
+.pick:hover span { color: var(--color-foam); }
+.pick input:checked + span { color: var(--color-foam); border-color: var(--color-electric); padding-left: .9rem; box-shadow: inset 3px 0 0 -0px var(--color-electric); }
+.pick input:focus-visible + span { outline: 2px solid var(--color-cyan); outline-offset: 3px; }
+
+.field { width: 100%; background: transparent; border: 0; border-bottom: 1px solid rgb(185 232 255 / .3); padding: .6rem 0; color: var(--color-foam); font-size: 1.0625rem; border-radius: 0; color-scheme: dark; transition: border-color .3s; }
+.field option { background: var(--color-navy); }
+.field:focus { outline: none; border-color: var(--color-cyan); }
+.field:user-invalid { border-color: #ff9d8a; }
+
+dialog.sheet { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; background: transparent; color: inherit; padding: 0; border: 0; overflow: hidden; }
+dialog.sheet > div:focus-visible { outline: none; }
+dialog.sheet::backdrop { background: transparent; }
+
+/* phones held sideways: little height, so type steps down */
+@media (max-height: 480px) and (orientation: landscape) {
+  .stage .headline { font-size: 2.6rem; }
+  .stage .title { font-size: 1.75rem !important; }
+  .stage .prose-sea { font-size: .9375rem; line-height: 1.45; }
+  .gauge-shade p > span:first-child { font-size: 1.35rem; }
+  .gauge-shade p > span:last-child { display: none; }
+}
